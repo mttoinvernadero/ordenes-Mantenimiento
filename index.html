@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#14532d">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Órdenes de Trabajo - MTTO</title>
+    <style>
+        :root { --primary: #198754; --dark: #14532d; --bg: #f0f4f8; --card: #ffffff; --border: #cbd5e1; }
+        * { box-sizing: border-box; }
+        body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); margin: 0; padding: 12px; color: #1e293b; }
+        .container { max-width: 600px; margin: auto; }
+        .header { background: var(--dark); color: white; padding: 14px 16px; border-radius: 12px 12px 0 0; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { margin: 0; font-size: 1.15rem; }
+        .badge { background: #22c55e; color: #052e16; padding: 4px 10px; border-radius: 20px; font-weight: bold; font-size: 0.85rem; }
+        .card { background: var(--card); padding: 16px; border-radius: 0 0 12px 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); margin-bottom: 16px; }
+        .banner-warn { background: #fffbeb; border: 1px solid #f59e0b; color: #92400e; padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 0.84rem; display: none; line-height: 1.35; }
+        .section-title { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--primary); font-weight: 700; margin: 18px 0 8px 0; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
+        .section-title:first-child { margin-top: 0; }
+        .row { display: flex; gap: 10px; }
+        .col { flex: 1; }
+        label { display: block; font-size: 0.85rem; font-weight: 600; margin-top: 10px; color: #334155; }
+        input, select, textarea { width: 100%; padding: 10px; margin-top: 4px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; background: #fff; font-family: inherit; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(25,135,84,0.15); }
+        .search-add-row { display: flex; gap: 6px; margin-top: 4px; }
+        .search-add-row input { margin-top: 0; flex: 1; }
+        .btn-mini-add { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; border-radius: 8px; padding: 0 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .voice-group { position: relative; display: flex; gap: 6px; align-items: flex-start; margin-top: 4px; }
+        .voice-group textarea, .voice-group input { margin-top: 0; }
+        .btn-mic { background: #e2e8f0; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 1.1rem; cursor: pointer; flex-shrink: 0; }
+        .btn-mic.recording { background: #fee2e2; border-color: #ef4444; animation: pulse 1s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.06); } 100% { transform: scale(1); } }
+        .worker-box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px; border-radius: 8px; margin-top: 8px; }
+        .worker-card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; margin-bottom: 8px; }
+        .worker-top { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+        .worker-top input { margin-top: 0; font-size: 0.85rem; padding: 7px 9px; flex: 1; }
+        .worker-bottom { display: flex; gap: 6px; align-items: center; }
+        .worker-bottom select { flex: 2.2; margin-top: 0; font-size: 0.85rem; padding: 8px; }
+        .worker-bottom input.w-time { flex: 1; margin-top: 0; font-size: 0.85rem; padding: 8px; text-align: center; }
+        .worker-te-row { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+        .worker-te-row span { font-size: 0.78rem; color: #475569; font-weight: 600; white-space: nowrap; }
+        .worker-te-row input.w-te { margin-top: 0; font-size: 0.85rem; padding: 6px 8px; text-align: center; flex: 1; }
+        .w-otro-input { margin-top: 6px !important; border-color: #0284c7 !important; font-size: 0.85rem !important; padding: 7px 9px !important; }
+        .btn-del-w { background: #fee2e2; color: #b91c1c; border: none; border-radius: 6px; padding: 7px 10px; font-weight: bold; cursor: pointer; }
+        .btn-add-w { background: #e0f2fe; color: #0369a1; border: 1px dashed #7dd3fc; width: 100%; padding: 8px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer; margin-top: 4px; }
+        .totals-bar { display: flex; justify-content: space-between; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 8px 12px; border-radius: 8px; margin-top: 8px; font-size: 0.85rem; font-weight: 600; color: #065f46; }
+        .btn { width: 100%; padding: 13px; border: none; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 12px; }
+        .btn-save { background: var(--primary); color: white; }
+        .btn-cloud { background: #0284c7; color: white; }
+        .btn-cloud:disabled { background: #94a3b8; cursor: not-allowed; }
+        .btn-export { background: #0f172a; color: white; }
+        .btn-clear { background: #ef4444; color: white; padding: 9px; font-size: 0.85rem; }
+        .alert-error { background: #fef2f2; border: 1px solid #f87171; color: #991b1b; padding: 12px; border-radius: 8px; margin-top: 12px; font-size: 0.9rem; display: none; font-weight: 500; }
+        .alert-ok { background: #ecfdf5; border: 1px solid #34d399; color: #065f46; padding: 12px; border-radius: 8px; margin-top: 12px; font-size: 0.9rem; display: none; font-weight: 600; }
+        .record-card { background: white; padding: 12px; border-radius: 10px; border-left: 4px solid var(--primary); margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); font-size: 0.85rem; position: relative; }
+        .record-card .del-rec { position: absolute; top: 10px; right: 10px; background: #fee2e2; color: #b91c1c; border: none; border-radius: 6px; padding: 4px 8px; font-size: 0.75rem; cursor: pointer; }
+        .hint { font-size: 0.76rem; color: #64748b; margin-top: 3px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>📋 Captura Órdenes MTTO</h1>
+        <span class="badge"><span id="badgeCount">0</span> pendientes</span>
+    </div>
+
+    <div class="card">
+        <div id="localWarning" class="banner-warn">
+            ⚠️ <strong>Modo archivo local detectado:</strong> Estás abriendo este archivo directo desde la memoria del teléfono. Para que funcionen el <strong>dictado por voz (🎤)</strong> y el <strong>envío a la nube</strong> en celulares, ábrelo desde su enlace web <code>https://</code> (Netlify o GitHub Pages).
+        </div>
+
+        <div class="section-title">1. Identificación y Ubicación</div>
+        <div class="row">
+            <div class="col">
+                <label>No. Folio *</label>
+                <input type="text" id="folio" placeholder="Ej. OT-1024A">
+            </div>
+            <div class="col">
+                <label>Semana</label>
+                <input type="number" id="semana" placeholder="Auto">
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col">
+                <label>Área (Unidad) *</label>
+                <select id="area">
+                    <option value="">-- Seleccionar --</option>
+                    <option>Pronase 1</option>
+                    <option>Pronase 2</option>
+                    <option>Pronase 3</option>
+                    <option>Pronase 4</option>
+                    <option>Pronase 5</option>
+                    <option>Aguilares</option>
+                    <option>La Estancia</option>
+                    <option>General</option>
+                </select>
+            </div>
+            <div class="col">
+                <label>Num. Invern</label>
+                <select id="invern">
+                    <option value="">-- Seleccionar --</option>
+                    <option>Inv 1</option><option>Inv 2</option><option>Inv 3</option><option>Inv 4</option><option>Inv 5</option>
+                    <option>Inv 6</option><option>Inv 7</option><option>Inv 8</option><option>Inv 9</option><option>Inv 10</option>
+                    <option>Inv 11</option><option>Inv 12</option><option>Inv 13</option><option>Inv 14</option><option>Inv 15</option>
+                    <option>Inv 15 A</option><option>Inv 16</option><option>Inv 17</option><option>Inv 18</option><option>Inv 19</option>
+                    <option>Inv 20</option><option>Inv 21</option><option>Inv 22</option><option>Inv 23</option>
+                    <option>general</option><option>Baños</option><option>oficinas</option><option>comedor</option>
+                    <option>Pasillo central</option><option>Taller</option>
+                </select>
+            </div>
+        </div>
+
+        <label>Nombre del Depto.</label>
+        <select id="depto">
+            <option value="">-- Seleccionar --</option>
+            <option>Produccion</option>
+            <option>Sanidad vegetal</option>
+            <option>Riego</option>
+            <option>Mantenimiento</option>
+            <option>Inocuidad</option>
+            <option>Planeacion y logistica</option>
+            <option>Calidad y fisiologia</option>
+            <option>Seguridad e higiene</option>
+            <option>Proyectos</option>
+            <option>Almacen</option>
+            <option>Recursos humanos</option>
+        </select>
+
+        <label>Solicitante (Operario / Quien reporta)</label>
+        <div class="voice-group">
+            <input type="text" id="solicitante" placeholder="Nombre de quien reporta la falla...">
+            <button type="button" class="btn-mic" onclick="dictar('solicitante', this)" title="Dictar por voz">🎤</button>
+        </div>
+
+        <label>N. Equipo * (Busca por nombre o nomenclatura)</label>
+        <div class="search-add-row">
+            <input type="text" id="buscarEquipo" placeholder="🔍 Ej: MRVC, CA, BRAC, caldera, CE..." oninput="filtrarEquipos()">
+            <button type="button" class="btn-mini-add" onclick="activarOtroEquipo()">+ Nuevo equipo</button>
+        </div>
+        <div class="hint" id="contadorEquipos">Cargando catálogo...</div>
+        <select id="equipoSelect" onchange="verificarOtroEquipo()">
+            <option value="">-- Selecciona equipo de la lista --</option>
+        </select>
+        <input type="text" id="equipoOtro" placeholder="Escribe el código o nombre del nuevo equipo..." style="display:none; margin-top:6px; border-color:#0284c7;">
+
+        <div class="section-title">2. Falla y Descripción</div>
+        <label>Fecha de falla / solicitud</label>
+        <input type="date" id="fechaFalla" onchange="actualizarSemana()">
+
+        <label>Descripción de falla (Voz o teclado)</label>
+        <div class="voice-group">
+            <textarea id="descFalla" rows="2" placeholder="Dicta o escribe la falla (en plástico/malla indicar túnel, poste y orientación)..."></textarea>
+            <button type="button" class="btn-mic" onclick="dictar('descFalla', this)" title="Dictar por voz">🎤</button>
+        </div>
+        <select id="plantillaFalla" onchange="usarPlantilla()" style="margin-top:6px; font-size:0.82rem; color:#475569;">
+            <option value="">⚡ O elegir descripción rápida de lista...</option>
+            <option>Revisión de tableros</option>
+            <option>Limpieza y revisión de planta de emergencia</option>
+            <option>Revisión y limpieza de carro de fumigar</option>
+            <option>Revisión y limpieza de turbina</option>
+            <option>Revisión de manguera geotermal</option>
+            <option>Revisión y limpieza de pozo</option>
+            <option>Mantenimiento a áreas verdes</option>
+            <option>Revisión y reparación de mallas y plasticos</option>
+            <option>Lubricación y revisión de los remolques</option>
+            <option>Lubricación y revisión de carro de cosecha</option>
+            <option>Revisión y limpieza a valvulas de mebrana</option>
+            <option>Revisión de sanitarios y lavamanos</option>
+            <option>Revisión y limpieza a resirculador de aire</option>
+            <option>Cambio de o´ring de las tapas</option>
+            <option>Revisión y limpieza a mochila de fumigar</option>
+            <option>Revisión de pasillo central</option>
+            <option>Revisión y lubricación de tarima de traslado</option>
+            <option>Revisión y limpieza de carro eléctrico</option>
+            <option>Revisión y cambio de casquillo de deslizamiento</option>
+            <option>Revisión, limpieza, ajuste y calibración a motorreductores</option>
+            <option>Revisión de bomba de llenado</option>
+            <option>Revisión de bomba dosificadora</option>
+            <option>Revisión y lubricación de enrafiadoras</option>
+            <option>Limpieza y revisión de quemadora de azufre</option>
+            <option>Revisión y limpieza patin hidraulico</option>
+            <option>Revisión y lubricación de carro hidraulico</option>
+            <option>Revisión, lubricación y limpieza (bombas y motores)</option>
+            <option>Revisión y limpieza actuador electrico</option>
+            <option>Revisión y detección de fugas en tanques</option>
+        </select>
+
+        <div class="section-title">3. Personal y Tiempos</div>
+        <label>Técnicos MTTO (Tiempo total hh:mm y T.E. incluido si aplica)</label>
+        <div class="worker-box" id="workersContainer"></div>
+        <button type="button" class="btn-add-w" onclick="agregarTrabajador(false)">+ Agregar Auxiliar / Técnico MTTO</button>
+        <div class="totals-bar">
+            <span>👷 Técnicos: <strong id="totalTrabajadores">0</strong></span>
+            <span>⏱️ Total OT: <strong id="totalTiempo">0</strong> hrs</span>
+        </div>
+
+        <label>Hrs de falla / Paro equipo (hh:mm o decimal)</label>
+        <input type="text" id="hrsFalla" placeholder="Ej. 2:20 o 1.5">
+        <div class="hint" id="refMaxTiempo">Referencia mayor tiempo técnico: 0 hrs</div>
+
+        <div class="section-title">4. Cierre y Refacciones</div>
+        <div class="row">
+            <div class="col">
+                <label>Fecha de término *</label>
+                <input type="date" id="fechaTermino" onchange="actualizarSemana()">
+            </div>
+            <div class="col">
+                <label>Tipo de Mantto.</label>
+                <select id="tipoMantto">
+                    <option value="">-- Seleccionar --</option>
+                    <option>Correctivo</option>
+                    <option>Preventivo</option>
+                    <option>Mejora</option>
+                    <option>Apoyo</option>
+                </select>
+            </div>
+        </div>
+
+        <label>Cerrada / Abierta</label>
+        <select id="estatus">
+            <option value="Cerrada">Cerrada</option>
+            <option value="Abierta">Abierta</option>
+            <option value="Cancelada">Cancelada</option>
+            <option value="Reprogramado">Reprogramado</option>
+        </select>
+
+        <label>Observación / reparación (Voz o teclado)</label>
+        <div class="voice-group">
+            <textarea id="observacion" rows="2" placeholder="Dicta o escribe qué se reparó..."></textarea>
+            <button type="button" class="btn-mic" onclick="dictar('observacion', this)">🎤</button>
+        </div>
+
+        <label>Refacciones utilizadas (Voz o teclado)</label>
+        <div class="voice-group">
+            <input type="text" id="refacciones" placeholder="Dicta o escribe refacciones...">
+            <button type="button" class="btn-mic" onclick="dictar('refacciones', this)">🎤</button>
+        </div>
+
+        <div id="errorBox" class="alert-error"></div>
+        <button type="button" class="btn btn-save" onclick="guardarOrden()">💾 Guardar Orden en Lista Pendiente</button>
+    </div>
+
+    <div class="card">
+        <div class="section-title">Órdenes listas para enviar (<span id="listCount">0</span>)</div>
+        <div id="listaOrdenes"></div>
+        <div id="cloudStatus" class="alert-ok"></div>
+        <button type="button" id="btnCloud" class="btn btn-cloud" onclick="enviarANube()">☁️ Enviar a Base de Datos en la Nube (Wi-Fi)</button>
+        <button type="button" class="btn btn-export" onclick="descargarExcelUnificado()">📥 Respaldo Local: Descargar Excel (2 Hojas)</button>
+        <button type="button" class="btn btn-clear" onclick="limpiarTodo()">🗑️ Vaciar lista pendiente</button>
+    </div>
+</div>
+
+<script>
+    var CLOUD_URL = "https://script.google.com/macros/s/AKfycbybTdmWJ-Ptqf4IlpFCVIfxmwHW8ld29VFbmqU56zIGlqApmUaoDVizalso3hRdC7Ga/exec";
+
+    var TECNICOS = [
+        "MORENO SANCHEZ GIOVANNI EDUARDO", "OJEDA RAMIREZ JOEL", "MIRANDA VILLEGAS ARMANDO",
+        "RAZO ZUÑIGA RICARDO ULISES", "GARCIA CAMPOS FEDERICO", "MIRANDA RODRIGUEZ ARTURO",
+        "FRANCO GUERRERO SERAFIN", "GASCA MIRANDA LUIS ANGEL", "MENDOZA LEAL DAVID ANTONIO",
+        "RAZO DOÑATE SAMUEL", "GARCIA GARCIA FELIPE", "ALVARADO TOLEDO GARY ANTHONY",
+        "MENDOZA DELGADO ALAN ISMAEL", "RAZO RODRIGUEZ ALFREDO ELOY", "TOVAR ANAYA RUBEN",
+        "ZAVALA PEREZ JUAN DANIEL", "ALCANTAR HERNANDEZ ABRAHAM ISAC", "GUIA VARGAS JORDI",
+        "HERNANDEZ RAMIREZ JUAN", "MORENO LERMA ANGEL", "RAZO CUEVAS SALVADOR",
+        "CELIO HERNANDEZ EDGAR ULISES", "RUELAS GONZALEZ RICARDO", "ZAVALA ORTEGA ISMAEL",
+        "ZAVALA MARTINEZ ERIC", "ZAVALA PEREZ JOSE MANUEL", "FLORES RAZO JOSE REMEDIOS",
+        "RODRIGUEZ LOPEZ ERIK", "RAMIREZ GARIBAY RAUL", "RAZO CASTRO JOSE HERNAN",
+        "HERNANDEZ PRIETO JOSE ANTONIO", "GARCIA CAMPOS PEDRO", "RAMIREZ RAMIREZ MANUEL",
+        "TOVAR HERNANDEZ J MERCED", "RANGEL MORENO ERIK MANUEL", "YEPEZ SANCHEZ DAMIAN",
+        "RUBI MEJIA BRIAN ANDRES", "RODRIGUEZ RODRIGUEZ LIZETH", "ROMERO RAMIREZ JUAN CARLOS"
+    ];
+
+    var EQUIPOS_BASE = [
+        ["MC", "Manguera de calefaccion"], ["ALU", "Alumbrado"], ["BAS", "Bomba arco Sanitizante"],
+        ["BD", "Bomba dosing"], ["BD 1", "Bomba dosing 1"], ["BD 2", "Bomba dosing 2"],
+        ["BD 2 CO 1", "Bomba dosing 2 Cabezal Organico 1"], ["BDLL", "Bomba de llenado"],
+        ["BDLL 1", "Bomba de llenado 1"], ["BDLL 2", "Bomba de llenado 2"],
+        ["BF A CO 5", "Bomba de fertilizante A CO 5"], ["BF C", "Bomba de Fertilizante C"],
+        ["BHNEU", "Bomba Hidroneumatico"], ["BHNEU 1", "Bomba Hidroneumatico 1"],
+        ["BOM CAR", "Bomba Carcamo"], ["BOM CHAR", "Bomba Charquera"],
+        ["BOM COND", "Bomba de condensacion"], ["BOM MANUAL", "Bomba manual"],
+        ["BOM SUM", "Bomba sumergible"], ["BOMBA RIEGO", "Bomba riego"],
+        ["BOMPAR", "Bomba Parihuela"], ["BOMPAR 1", "Bomba Parihuela 1"],
+        ["BOMPAR 2", "Bomba Parihuela 2"], ["BOMPAR AG", "Bomba Parihuela Aguilares"],
+        ["BRAC", "Bomba retorno agua caliente"], ["BRAC 1", "Bomba retorno agua caliente 1"],
+        ["BRAC 2", "Bomba retorno agua caliente 2"], ["BRAC 3", "Bomba retorno agua caliente 3"],
+        ["BR", "Bomba de retorno de agua caliente"], ["BR 1", "Bomba retorno agua caliente 1"],
+        ["BR 2", "Bomba retorno agua caliente 2"], ["BR 3", "Bomba retorno agua caliente 3"],
+        ["CA", "Carro Alto"], ["CA MONITOREO", "Carro Alto Monitoreo"],
+        ["CAJA PRIVA", "Caja Priva"], ["CAJA HOOGENDOR", "Caja Hoogendoorn"],
+        ["CALD", "Caldera"], ["CALD 1", "Caldera 1"], ["CALD 2", "Caldera 2"], ["CALD 3", "Caldera 3"], ["CALD 4", "Caldera 4"],
+        ["CALENTADOR", "Calentador"], ["CALENTADOR 1", "Calentador 1"], ["CALENTADOR 2", "Calentador 2"], ["CALENTADOR 3", "Calentador 3"],
+        ["CARRO TIJERA", "Carro Tijera"], ["CARRO TIJERA 1", "Carro Tijera 1"], ["CARRO TIJERA 2", "Carro Tijera 2"],
+        ["CC APLICADORES", "Carro cosecha chico Aplicadores"], ["CC CALIDAD", "Carro cosecha chico Calidad"],
+        ["CC FISIOLOGIA", "Carro cosecha chico Fisiologia"], ["CC INOCUIDAD", "Carro cosecha chico Inocuidad"],
+        ["CC INTENDENCIA", "Carro cosecha chico Intendencia"], ["CC MONITOREO", "Carro cosecha chico Monitoreo"],
+        ["CC RIEGO", "Carro cosecha chico Riego"], ["CCC", "Carro cosecha chico"],
+        ["CE", "Carro electrico"], ["CEF", "Carro Electrico De Fumigar"],
+        ["CEF LE", "Carro Electrico De Fumigar La Estancia"], ["CET", "Carro electrico de Tijera"],
+        ["CF", "Carro de fumigar"], ["CO", "Cabezal organico"], ["COMPRESOR", "Compresor"],
+        ["ENRAFIADORA", "Enrafiadora"], ["ENRAFIADORA VERDE", "Enrafiadora Verde"], ["ENRAFIADORA GRIS", "Enrafiadora Gris"],
+        ["ESTACION METEO", "Estacion Meteorologica"], ["HIDROLAV", "Hidrolavadora / Karcher"],
+        ["MA", "Mochila de aire"], ["MA 1", "Mochila de aire 1"], ["MA 2", "Mochila de aire 2"],
+        ["MALL-PLA", "Mallas y plasticos"], ["MESA RIEGO", "Mesa de riego"], ["MF", "Mochila de fumigar"],
+        ["MF 1", "Mochila de fumigar 1"], ["MF 2", "Mochila de fumigar 2"], ["MF 3", "Mochila de fumigar 3"],
+        ["MF 4", "Mochila de fumigar 4"], ["MF 5", "Mochila de fumigar 5"], ["MOCHILA ELEC", "Mochila electrica"],
+        ["MRVC", "Moto Reductor Ventana Cenital"], ["MRVL", "Moto reductor Ventana Lateral"],
+        ["PARSC", "Parihuela"], ["PERIMETRO INVRS", "Perimetro invernaderos"],
+        ["PL", "Planta de Luz"], ["PL 1", "Planta de Luz 1"], ["PL 2", "Planta de Luz 2"], ["PL 3", "Planta de Luz 3"], ["PL 4", "Planta de Luz 4"],
+        ["PL-EM", "Planta de Luz Emergencia"], ["POZO", "Pozo"], ["POZO 1", "Pozo 1"], ["POZO 2", "Pozo 2"], ["POZO 3", "Pozo 3"],
+        ["POZO GEOTERMAL", "Pozo Geotermal"], ["PT", "Patin Manual"], ["PT 1", "Patin Manual 1"], ["PT 2", "Patin Manual 2"],
+        ["PT 3", "Patin Manual 3"], ["PT 4", "Patin Manual 4"], ["PT 5", "Patin Manual 5"], ["PT 6", "Patin Manual 6"],
+        ["QAG", "Quemadora de Azufre"], ["RB", "Remolque de Basura"], ["RC", "Remolque de Cosecha"],
+        ["RC 711", "Remolque de Cosecha 711"], ["RC 712", "Remolque de Cosecha 712"],
+        ["REG LAV", "Regadera de Emergencia"], ["RETROLAV", "Retrolavado"], ["RS", "Resirculador"],
+        ["SILO", "Silo de agua"], ["TABLERO MRVC", "Tablero MRVC"], ["TARIMA", "Tarima"],
+        ["TCI", "Turbina Camara Inchable"], ["TCP", "Tablero de Control Principal"],
+        ["TE", "Torre de Enfriamiento"], ["TERMONEB", "Termonebulizadora"], ["TINA", "Tina Cabezal"],
+        ["TIZONA", "Tizona"], ["TRANSFORMADOR", "Transformador"], ["TS", "Turbo Soplador"],
+        ["TUBERIA RIEGO", "Tuberia de riego"], ["TUBERIA CALEFAC", "Tuberia calefaccion"],
+        ["UPS", "UPS No Break"], ["VAP", "Vaporizador"], ["VESR", "Valvula Electrica Sector de Riego"],
+        ["VF", "Valvula Flush"]
+    ];
+
+    function construirCatalogoEquipos() {
+        var lista = EQUIPOS_BASE.slice();
+        var i;
+        for (i = 1; i <= 60; i++) {
+            lista.push(["MRVC " + i, "Moto Reductor Ventana Cenital " + i]);
+            lista.push(["CA " + i, "Carro Alto " + i]);
+        }
+        for (i = 1; i <= 40; i++) {
+            lista.push(["MRVL " + i, "Moto Reductor Ventana Lateral " + i]);
+        }
+        for (i = 1; i <= 30; i++) {
+            lista.push(["TABLERO MRVC " + i, "Tablero MRVC " + i]);
+            lista.push(["CC " + i, "Carro cosecha chico " + i]);
+            lista.push(["CCC " + i, "Carro cosecha chico " + i]);
+            lista.push(["CE " + i, "Carro electrico " + i]);
+            lista.push(["RS " + i, "Resirculador " + i]);
+            lista.push(["TCI " + i, "Turbina Camara Inchable " + i]);
+            lista.push(["VESR " + i, "Valvula Electrica Sector de Riego " + i]);
+            lista.push(["VF " + i, "Valvula Flush " + i]);
+        }
+        for (i = 1; i <= 25; i++) {
+            lista.push(["CO " + i, "Cabezal organico " + i]);
+            lista.push(["BD CO " + i, "Bomba dosing CO " + i]);
+            lista.push(["BDLL CO " + i, "Bomba de llenado CO " + i]);
+            lista.push(["BF A-E CO " + i, "Bomba fertilizante A-E CO " + i]);
+        }
+        for (i = 1; i <= 20; i++) {
+            lista.push(["CET " + i, "Carro electrico de Tijera " + i]);
+        }
+        for (i = 1; i <= 15; i++) {
+            lista.push(["RC " + i, "Remolque de Cosecha " + i]);
+        }
+        for (i = 1; i <= 10; i++) {
+            lista.push(["CEF " + i, "Carro Electrico De Fumigar " + i]);
+        }
+        return lista;
+    }
+
+    var EQUIPOS_RAW = construirCatalogoEquipos();
+    var ordenes = [];
+    var historialEnviadas = [];
+
+    try {
+        var guardado = localStorage.getItem('ordenes_mtto_v9');
+        if (guardado) ordenes = JSON.parse(guardado);
+        var hist = localStorage.getItem('ordenes_mtto_enviadas_v9');
+        if (hist) historialEnviadas = JSON.parse(hist);
+    } catch (e) {
+        ordenes = [];
+        historialEnviadas = [];
+    }
+
+    function guardarStorage() {
+        try {
+            localStorage.setItem('ordenes_mtto_v9', JSON.stringify(ordenes));
+            localStorage.setItem('ordenes_mtto_enviadas_v9', JSON.stringify(historialEnviadas));
+        } catch (e) {}
+    }
+
+    function parseTiempoADecimal(valor) {
+        if (!valor) return 0;
+        var str = String(valor).trim();
+        if (str.indexOf(':') !== -1) {
+            var partes = str.split(':');
+            var hrs = parseInt(partes[0], 10) || 0;
+            var mins = parseInt(partes[1], 10) || 0;
+            return Number((hrs + (mins / 60)).toFixed(2));
+        }
+        var num = parseFloat(str.replace(',', '.'));
+        return isNaN(num) ? 0 : Number(num.toFixed(2));
+    }
+
+    function iniciarApp() {
+        if (window.location.protocol === 'file:') {
+            document.getElementById('localWarning').style.display = 'block';
+        }
+        var hoy = new Date().toISOString().slice(0, 10);
+        document.getElementById('fechaFalla').value = hoy;
+        document.getElementById('fechaTermino').value = hoy;
+        actualizarSemana();
+        filtrarEquipos();
+        agregarTrabajador(true);
+        renderOrdenes();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', iniciarApp);
+    } else {
+        iniciarApp();
+    }
+
+    function actualizarSemana() {
+        var f = document.getElementById('fechaTermino').value || document.getElementById('fechaFalla').value;
+        if (!f) return;
+        var d = new Date(f + 'T12:00:00');
+        var onejan = new Date(d.getFullYear(), 0, 1);
+        var week = Math.ceil((((d - onejan) / 86400000) + onejan.getDay() + 1) / 7);
+        document.getElementById('semana').value = week;
+    }
+
+    function filtrarEquipos() {
+        var q = document.getElementById('buscarEquipo').value.toLowerCase().trim();
+        var sel = document.getElementById('equipoSelect');
+        sel.innerHTML = '<option value="">-- Selecciona equipo --</option>';
+        var encontrados = 0;
+
+        for (var i = 0; i < EQUIPOS_RAW.length; i++) {
+            var cod = EQUIPOS_RAW[i][0];
+            var desc = EQUIPOS_RAW[i][1];
+            var texto = cod + " - " + desc;
+            if (!q || texto.toLowerCase().indexOf(q) !== -1) {
+                var opt = document.createElement('option');
+                opt.value = cod;
+                opt.textContent = texto;
+                sel.appendChild(opt);
+                encontrados++;
+            }
+        }
+
+        var optOtro = document.createElement('option');
+        optOtro.value = "__OTRO__";
+        optOtro.textContent = "➕ OTRO (Escribir equipo nuevo)...";
+        sel.appendChild(optOtro);
+
+        document.getElementById('contadorEquipos').textContent = encontrados + " equipos disponibles" + (q ? " para '" + q + "'" : "");
+    }
+
+    function activarOtroEquipo() {
+        var sel = document.getElementById('equipoSelect');
+        sel.value = "__OTRO__";
+        verificarOtroEquipo();
+        document.getElementById('equipoOtro').focus();
+    }
+
+    function verificarOtroEquipo() {
+        var val = document.getElementById('equipoSelect').value;
+        document.getElementById('equipoOtro').style.display = (val === "__OTRO__") ? "block" : "none";
+    }
+
+    function usarPlantilla() {
+        var val = document.getElementById('plantillaFalla').value;
+        if (val) {
+            var area = document.getElementById('descFalla');
+            area.value = area.value ? area.value + " - " + val : val;
+            document.getElementById('plantillaFalla').value = "";
+        }
+    }
+
+    function generarOpcionesTecnicos(filtro, seleccionado, esPrincipal) {
+        var q = (filtro || '').toLowerCase().trim();
+        var html = '<option value="">-- ' + (esPrincipal ? 'Técnico / Auxiliar 1' : 'Auxiliar adicional') + ' --</option>';
+        for (var i = 0; i < TECNICOS.length; i++) {
+            var t = TECNICOS[i];
+            if (!q || t.toLowerCase().indexOf(q) !== -1) {
+                var selAttr = (t === seleccionado) ? 'selected' : '';
+                html += '<option value="' + t + '" ' + selAttr + '>' + t + '</option>';
+            }
+        }
+        var selOtro = (seleccionado === '__OTRO_W__') ? 'selected' : '';
+        html += '<option value="__OTRO_W__" ' + selOtro + '>➕ OTRO (Escribir trabajador nuevo)...</option>';
+        return html;
+    }
+
+    function agregarTrabajador(esPrincipal) {
+        var cont = document.getElementById('workersContainer');
+        var div = document.createElement('div');
+        div.className = 'worker-card';
+
+        div.innerHTML =
+            '<div class="worker-top">' +
+                '<input type="text" class="w-search" placeholder="🔍 Buscar técnico por nombre o apellido..." oninput="filtrarTecnicoFila(this)">' +
+                (esPrincipal ? '' : '<button type="button" class="btn-del-w" onclick="this.parentNode.parentNode.parentNode.removeChild(this.parentNode.parentNode); recalcularTiempos();">✕</button>') +
+            '</div>' +
+            '<div class="worker-bottom">' +
+                '<select class="w-name" onchange="verificarOtroTrabajador(this); recalcularTiempos();">' +
+                    generarOpcionesTecnicos('', '', esPrincipal) +
+                '</select>' +
+                '<input type="text" class="w-time" placeholder="Total hh:mm" oninput="recalcularTiempos()">' +
+            '</div>' +
+            '<div class="worker-te-row">' +
+                '<span>⚡ T.E. incluido (opcional):</span>' +
+                '<input type="text" class="w-te" placeholder="Ej. 1:00 (vacío = 0)" oninput="recalcularTiempos()">' +
+            '</div>' +
+            '<input type="text" class="w-otro-input" placeholder="Escribe nombre completo del nuevo trabajador..." style="display:none;" oninput="recalcularTiempos()">';
+
+        cont.appendChild(div);
+        recalcularTiempos();
+    }
+
+    function filtrarTecnicoFila(input) {
+        var card = input.parentNode.parentNode;
+        var select = card.querySelector('.w-name');
+        var actual = select.value;
+        var esPrincipal = (card === document.querySelector('.worker-card'));
+        select.innerHTML = generarOpcionesTecnicos(input.value, actual, esPrincipal);
+    }
+
+    function verificarOtroTrabajador(select) {
+        var card = select.parentNode.parentNode;
+        var inputOtro = card.querySelector('.w-otro-input');
+        if (select.value === '__OTRO_W__') {
+            inputOtro.style.display = 'block';
+            inputOtro.focus();
+        } else {
+            inputOtro.style.display = 'none';
+            inputOtro.value = '';
+        }
+    }
+
+    function obtenerNombreTrabajador(card) {
+        var sel = card.querySelector('.w-name').value;
+        if (sel === '__OTRO_W__') {
+            return card.querySelector('.w-otro-input').value.trim().toUpperCase();
+        }
+        return sel;
+    }
+
+    function recalcularTiempos() {
+        var cards = document.querySelectorAll('.worker-card');
+        var count = 0;
+        var sumaHrs = 0;
+        var maxHrs = 0;
+
+        for (var i = 0; i < cards.length; i++) {
+            var card = cards[i];
+            var nombre = obtenerNombreTrabajador(card);
+            var hrsTotal = parseTiempoADecimal(card.querySelector('.w-time').value);
+            if (nombre) count++;
+            sumaHrs += hrsTotal;
+            if (hrsTotal > maxHrs) maxHrs = hrsTotal;
+        }
+        document.getElementById('totalTrabajadores').textContent = count;
+        document.getElementById('totalTiempo').textContent = Number(sumaHrs.toFixed(2));
+        document.getElementById('refMaxTiempo').textContent = "Referencia mayor tiempo técnico: " + Number(maxHrs.toFixed(2)) + " hrs";
+    }
+
+    function dictar(idCampo, btn) {
+        if (window.location.protocol === 'file:') {
+            alert("⚠️ El dictado por voz requiere abrir la app desde su enlace web (https://) en Netlify o GitHub Pages, o bien usar el micrófono integrado de tu teclado en el celular.");
+            return;
+        }
+        var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+            alert("Tu navegador no soporta dictado directo. Usa Chrome en Android, Safari en iPhone o el micrófono de tu teclado.");
+            return;
+        }
+        var recognition = new SpeechRecognition();
+        recognition.lang = 'es-MX';
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+
+        btn.classList.add('recording');
+        try {
+            recognition.start();
+        } catch (e) {
+            btn.classList.remove('recording');
+        }
+
+        recognition.onresult = function(event) {
+            var texto = event.results[0][0].transcript;
+            var campo = document.getElementById(idCampo);
+            campo.value = campo.value ? campo.value + " " + texto : texto;
+        };
+        recognition.onend = function() { btn.classList.remove('recording'); };
+        recognition.onerror = function(err) {
+            btn.classList.remove('recording');
+            if (err && err.error === 'not-allowed') {
+                alert("Permiso de micrófono bloqueado. Actívalo en el candado/ajustes de la barra de direcciones de tu navegador.");
+            }
+        };
+    }
+
+    function guardarOrden() {
+        var errorBox = document.getElementById('errorBox');
+        errorBox.style.display = 'none';
+
+        var folio = document.getElementById('folio').value.trim();
+        var area = document.getElementById('area').value;
+        var selEq = document.getElementById('equipoSelect').value;
+        var equipo = (selEq === "__OTRO__") ? document.getElementById('equipoOtro').value.trim() : selEq;
+        var fechaTermino = document.getElementById('fechaTermino').value;
+        var fechaFalla = document.getElementById('fechaFalla').value;
+        var fechaRef = fechaTermino || fechaFalla;
+
+        if (!folio || !area || !equipo || !fechaRef) {
+            mostrarError("⚠️ Completa los campos obligatorios: No. Folio, Área (Unidad), N. Equipo y Fecha.");
+            return;
+        }
+
+        var llave = folio.toLowerCase() + "|" + area.toLowerCase() + "|" + equipo.toLowerCase() + "|" + fechaRef;
+        var dupLocal = ordenes.some(function(o) { return o.llave === llave; });
+        var dupNube = historialEnviadas.indexOf(llave) !== -1;
+
+        if (dupLocal || dupNube) {
+            mostrarError('⛔ REGISTRO DUPLICADO: El Folio "' + folio + '" para "' + area + '", equipo "' + equipo + '" en fecha ' + fechaRef + ' ya fue capturado.');
+            return;
+        }
+
+        var cards = document.querySelectorAll('.worker-card');
+        var listaTecnicos = [];
+        var resumenAuxiliares = [];
+        var numTrabajadores = 0;
+        var tiempoTotalOT = 0;
+
+        for (var i = 0; i < cards.length; i++) {
+            var card = cards[i];
+            var nombre = obtenerNombreTrabajador(card);
+            var hrsTotal = parseTiempoADecimal(card.querySelector('.w-time').value);
+            var teRaw = card.querySelector('.w-te').value.trim();
+            var teDec = teRaw ? parseTiempoADecimal(teRaw) : "";
+
+            if (teDec !== "" && teDec > hrsTotal) {
+                mostrarError('⚠️ En ' + (nombre || 'un técnico') + ', el Tiempo Extra (' + teDec + 'h) no puede ser mayor al Tiempo Total (' + hrsTotal + 'h).');
+                return;
+            }
+
+            if (nombre) {
+                numTrabajadores++;
+                var etiqueta = nombre + " (" + hrsTotal + "h" + (teDec !== "" && teDec > 0 ? " / TE:" + teDec + "h" : "") + ")";
+                resumenAuxiliares.push(etiqueta);
+                listaTecnicos.push({
+                    nombre: nombre,
+                    tiempoTotal: hrsTotal,
+                    te: (teDec !== "" && teDec > 0) ? teDec : ""
+                });
+            }
+            tiempoTotalOT += hrsTotal;
+        }
+
+        var hrsFallaRaw = document.getElementById('hrsFalla').value.trim();
+        var hrsFallaDec = hrsFallaRaw ? parseTiempoADecimal(hrsFallaRaw) : "";
+
+        var registro = {
+            llave: llave,
+            semana: document.getElementById('semana').value,
+            folio: folio,
+            area: area,
+            operario: document.getElementById('solicitante').value.trim(),
+            depto: document.getElementById('depto').value,
+            invern: document.getElementById('invern').value,
+            equipo: equipo,
+            descFalla: document.getElementById('descFalla').value.trim(),
+            fechaFalla: fechaFalla,
+            hrsFalla: hrsFallaDec,
+            fechaTermino: fechaTermino,
+            observacion: document.getElementById('observacion').value.trim(),
+            tiempoRealizacion: Number(tiempoTotalOT.toFixed(2)),
+            refacciones: document.getElementById('refacciones').value.trim(),
+            tipoMantto: document.getElementById('tipoMantto').value,
+            estatus: document.getElementById('estatus').value,
+            auxiliar: resumenAuxiliares.join(" / "),
+            numTrabajadores: numTrabajadores,
+            fechaRef: fechaRef,
+            tecnicosDetalle: listaTecnicos
+        };
+
+        ordenes.push(registro);
+        guardarStorage();
+        limpiarFormularioParcial();
+        renderOrdenes();
+    }
+
+    function mostrarError(msg) {
+        var box = document.getElementById('errorBox');
+        box.textContent = msg;
+        box.style.display = 'block';
+    }
+
+    function limpiarFormularioParcial() {
+        document.getElementById('folio').value = '';
+        document.getElementById('solicitante').value = '';
+        document.getElementById('buscarEquipo').value = '';
+        filtrarEquipos();
+        document.getElementById('equipoOtro').style.display = 'none';
+        document.getElementById('equipoOtro').value = '';
+        document.getElementById('hrsFalla').value = '';
+        document.getElementById('descFalla').value = '';
+        document.getElementById('observacion').value = '';
+        document.getElementById('refacciones').value = '';
+        document.getElementById('workersContainer').innerHTML = '';
+        agregarTrabajador(true);
+    }
+
+    function renderOrdenes() {
+        document.getElementById('badgeCount').textContent = ordenes.length;
+        document.getElementById('listCount').textContent = ordenes.length;
+        var cont = document.getElementById('listaOrdenes');
+        if (ordenes.length === 0) {
+            cont.innerHTML = '<p style="color:#64748b; font-size:0.85rem;">No hay órdenes pendientes de enviar.</p>';
+            return;
+        }
+        var html = '';
+        for (var i = ordenes.length - 1; i >= 0; i--) {
+            var o = ordenes[i];
+            html +=
+                '<div class="record-card">' +
+                    '<button class="del-rec" onclick="borrarOrden(' + i + ')">Eliminar</button>' +
+                    '<strong>Folio: ' + o.folio + '</strong> | ' + o.area + ' (' + (o.invern || 'S/I') + ')<br>' +
+                    '<strong>Equipo:</strong> ' + o.equipo + ' | <strong>Fecha:</strong> ' + o.fechaRef + '<br>' +
+                    '<strong>Solicitante:</strong> ' + (o.operario || 'N/A') + '<br>' +
+                    '<strong>MTTO:</strong> ' + (o.auxiliar || 'N/A') + ' (Total: ' + o.tiempoRealizacion + 'h)<br>' +
+                    '<span style="color:#475569;">' + (o.descFalla || '') + '</span>' +
+                '</div>';
+        }
+        cont.innerHTML = html;
+    }
+
+    function borrarOrden(index) {
+        if (confirm("¿Eliminar esta orden de la lista pendiente?")) {
+            ordenes.splice(index, 1);
+            guardarStorage();
+            renderOrdenes();
+        }
+    }
+
+    function construirFilasExportacion() {
+        var filasOrdenes = [];
+        var filasTiempo = [];
+
+        for (var i = 0; i < ordenes.length; i++) {
+            var o = ordenes[i];
+            filasOrdenes.push([
+                o.semana, o.folio, o.area, o.operario, o.depto, o.invern, o.equipo,
+                o.descFalla, "", o.fechaFalla, o.hrsFalla, "", "", "", "",
+                o.fechaTermino, o.observacion, o.tiempoRealizacion, o.refacciones,
+                o.tipoMantto, o.estatus, o.auxiliar, o.numTrabajadores
+            ]);
+
+            if (o.tecnicosDetalle && o.tecnicosDetalle.length > 0) {
+                for (var j = 0; j < o.tecnicosDetalle.length; j++) {
+                    var t = o.tecnicosDetalle[j];
+                    filasTiempo.push([
+                        o.semana, o.folio, o.fechaRef, t.nombre, t.tiempoTotal,
+                        o.tipoMantto, o.area, o.equipo, o.invern, t.te
+                    ]);
+                }
+            }
+        }
+        return { filasOrdenes: filasOrdenes, filasTiempo: filasTiempo };
+    }
+
+    function enviarANube() {
+        if (ordenes.length === 0) {
+            alert("No hay órdenes pendientes para enviar.");
+            return;
+        }
+        if (!navigator.onLine) {
+            alert("⚠️ Sin conexión a internet. Conéctate a Wi-Fi o datos móviles e intenta de nuevo.");
+            return;
+        }
+
+        var btn = document.getElementById('btnCloud');
+        var statusBox = document.getElementById('cloudStatus');
+        statusBox.style.display = 'none';
+        btn.disabled = true;
+        btn.textContent = "⏳ Enviando a Google Drive...";
+
+        var payload = construirFilasExportacion();
+        var cantidad = ordenes.length;
+
+        fetch(CLOUD_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+        })
+        .then(function() {
+            for (var i = 0; i < ordenes.length; i++) {
+                historialEnviadas.push(ordenes[i].llave);
+            }
+            if (historialEnviadas.length > 500) {
+                historialEnviadas = historialEnviadas.slice(-500);
+            }
+            ordenes = [];
+            guardarStorage();
+            renderOrdenes();
+
+            statusBox.textContent = "✅ ¡Listo! Se enviaron " + cantidad + " órdenes (y su desglose de tiempo) a Google Drive.";
+            statusBox.style.display = 'block';
+            btn.disabled = false;
+            btn.textContent = "☁️ Enviar a Base de Datos en la Nube (Wi-Fi)";
+        })
+        .catch(function(err) {
+            alert("❌ Error al enviar a la nube. Verifica tu internet o abre la app desde su enlace https://. Detalle: " + err);
+            btn.disabled = false;
+            btn.textContent = "☁️ Enviar a Base de Datos en la Nube (Wi-Fi)";
+        });
+    }
+
+    function escXML(val) {
+        return String(val === null || val === undefined ? '' : val)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function construirFilaXML(celdas, esHeader) {
+        var xml = '<Row>';
+        for (var i = 0; i < celdas.length; i++) {
+            var v = celdas[i];
+            var esNum = (!esHeader && typeof v === 'number' && !isNaN(v));
+            var tipo = esNum ? 'Number' : 'String';
+            var estilo = esHeader ? ' ss:StyleID="sHeader"' : '';
+            xml += '<Cell' + estilo + '><Data ss:Type="' + tipo + '">' + escXML(v) + '</Data></Cell>';
+        }
+        xml += '</Row>';
+        return xml;
+    }
+
+    function descargarExcelUnificado() {
+        if (ordenes.length === 0) {
+            alert("No hay órdenes pendientes para descargar.");
+            return;
+        }
+
+        var encHoja1 = [
+            "Semana", "No. Folio", "Area", "Operario", "Nombre del Depto.",
+            "Num. Invern", "N. Equipo",
+            "Descripción de falla (En caso de ser orificio en plástico malla favor de dar ubicación de tunel, poste y orientación)",
+            "Familia de la Falla", "Fecha de falla/ solicitud", "Hrs de falla",
+            "Hrs de solicitud", "Hrs de inicio", "Fecha de inicio", "Hrs de fin",
+            "Fecha de termino", "Observación/reparación", "Tiempo de realización",
+            "Refacciones utilizadas", "Tipo de Mantto.", "Cerrada / Abierta",
+            "Auxiliar que realizo", "numero de trabajadores"
+        ];
+
+        var encHoja2 = [
+            "SEMANA", "FOLIO", "FECHA", "TRABAJADOR", "TIEMPO",
+            "Mantenimiento", "AREA", "EQUIPO", "Invernadero", "T.E."
+        ];
+
+        var datos = construirFilasExportacion();
+        var filasH1 = [construirFilaXML(encHoja1, true)];
+        var filasH2 = [construirFilaXML(encHoja2, true)];
+
+        for (var i = 0; i < datos.filasOrdenes.length; i++) {
+            filasH1.push(construirFilaXML(datos.filasOrdenes[i], false));
+        }
+        for (var j = 0; j < datos.filasTiempo.length; j++) {
+            filasH2.push(construirFilaXML(datos.filasTiempo[j], false));
+        }
+
+        var xmlExcel =
+            '<?xml version="1.0" encoding="UTF-8"?>' +
+            '<?mso-application progid="Excel.Sheet"?>' +
+            '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" ' +
+            'xmlns:o="urn:schemas-microsoft-com:office:office" ' +
+            'xmlns:x="urn:schemas-microsoft-com:office:excel" ' +
+            'xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">' +
+            '<Styles><Style ss:ID="sHeader"><Font ss:Bold="1"/></Style></Styles>' +
+            '<Worksheet ss:Name="Ordenes_MTTO"><Table>' + filasH1.join('') + '</Table></Worksheet>' +
+            '<Worksheet ss:Name="tiempo_de_trabajo"><Table>' + filasH2.join('') + '</Table></Worksheet>' +
+            '</Workbook>';
+
+        var blob = new Blob([xmlExcel], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "Respaldo_Ordenes_MTTO_" + new Date().toISOString().slice(0, 10) + ".xls";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    }
+
+    function limpiarTodo() {
+        if (confirm("¿Vaciar las órdenes pendientes de esta lista?")) {
+            ordenes = [];
+            guardarStorage();
+            renderOrdenes();
+        }
+    }
+</script>
+
+</body>
+</html>
